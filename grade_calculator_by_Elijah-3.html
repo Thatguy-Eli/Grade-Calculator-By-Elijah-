@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grade Calculator by Elijah</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #647084;
+      --line: #e2e7ef;
+      --blue: #315ee8;
+      --blue-dark: #244bc4;
+      --soft: #f4f7fc;
+      --green: #147d52;
+      --red: #b54747;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 32px 16px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #f3f6ff, #f8fafc 55%, #eef4ff);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .app {
+      width: min(100%, 560px);
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 30px;
+      box-shadow: 0 18px 55px rgba(27, 45, 85, .09);
+    }
+    header { text-align: center; margin-bottom: 24px; }
+    .eyebrow {
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    h1 { margin: 9px 0 8px; font-size: clamp(25px, 5vw, 32px); }
+    header p { margin: 0; color: var(--muted); line-height: 1.5; font-size: 14px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      background: var(--soft);
+      border-radius: 12px;
+      margin-bottom: 22px;
+    }
+    .tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 12px 9px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .tab.active { background: white; color: var(--blue); box-shadow: 0 2px 8px rgba(25, 42, 75, .09); }
+    .instructions {
+      padding: 13px 15px;
+      border-radius: 11px;
+      background: #f3f6ff;
+      color: #3d4d70;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 7px; }
+    .field input {
+      width: 100%;
+      padding: 13px 12px;
+      border: 1px solid #d8deea;
+      border-radius: 10px;
+      outline: none;
+      font-size: 17px;
+      color: var(--ink);
+      background: white;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .field input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(49, 94, 232, .12); }
+    .field input::placeholder { color: #a0a9b8; }
+    .hint { margin-top: 6px; color: var(--muted); font-size: 11px; }
+    .actions { display: flex; gap: 10px; margin-top: 22px; }
+    button.calculate {
+      flex: 1;
+      border: 0;
+      border-radius: 10px;
+      background: var(--blue);
+      color: white;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.calculate:hover { background: var(--blue-dark); }
+    button.reset {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: white;
+      color: var(--muted);
+      padding: 14px 17px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .result {
+      display: none;
+      margin-top: 22px;
+      padding: 19px;
+      border-radius: 13px;
+      background: #f0f8f4;
+      border: 1px solid #d6eddf;
+      text-align: center;
+    }
+    .result.show { display: block; }
+    .result.error { background: #fff5f4; border-color: #f1d7d4; }
+    .result .label { color: var(--muted); font-size: 13px; font-weight: 700; }
+    .result .number { font-size: 38px; font-weight: 800; color: var(--green); margin: 6px 0; }
+    .result.error .number { color: var(--red); }
+    .result .detail { color: #526174; font-size: 12px; line-height: 1.5; }
+    .formula { margin-top: 20px; text-align: center; color: var(--muted); font-size: 11px; }
+    .category-grid { display: grid; gap: 13px; }
+    .category-card { border: 1px solid var(--line); border-radius: 12px; padding: 15px; }
+    .category-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .category-name { flex: 1; width: 100%; min-width: 0; padding: 9px; border: 1px solid transparent; border-radius: 8px; font-size: 16px; font-weight: 700; color: var(--ink); }
+    .category-name:hover, .category-name:focus { border-color: #d8deea; }
+    .weight-field { width: 115px; margin-right: 42px; font-size: 11px; color: var(--muted); }
+    .weight-field input { display: block; margin-top: 5px; }
+    .weight-input { width: 100%; padding: 9px; border: 1px solid #d8deea; border-radius: 8px; font-size: 14px; }
+    .assignment-list { display: grid; gap: 8px; }
+    .assignment-row { display: grid; grid-template-columns: 1fr 115px 32px; gap: 10px; align-items: center; }
+    .assignment-row label { font-size: 13px; color: var(--muted); }
+    .assignment-row input { width: 100%; padding: 9px; border: 1px solid #d8deea; border-radius: 8px; font-size: 14px; }
+    .add-assignment { margin-top: 10px; border: 0; background: transparent; color: var(--blue); font-size: 13px; font-weight: 700; cursor: pointer; padding: 5px 0; }
+    .category-average { margin-top: 10px; font-size: 12px; color: var(--muted); font-weight: 700; }
+    .weight-total { margin-top: 14px; font-size: 13px; text-align: right; font-weight: 700; color: var(--green); }
+    .weight-total.invalid { color: var(--red); }
+    .formula[hidden] { display: none; }
+    .score-boxes { display: grid; gap: 6px; }
+    .score-boxes input[hidden] { display: none; }
+    .delete-assignment { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--muted); font-size: 18px; cursor: pointer; }
+    .delete-assignment:hover:not(:disabled) { color: var(--red); border-color: var(--red); }
+    .delete-assignment:disabled { opacity: .35; cursor: default; }
+    .mode-toggle { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .mode-toggle input { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); }
+    .actions button { flex: 1; }
+    .add-category, .clear-all { width: 100%; border-radius: 10px; background: white; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .add-category { margin-top: 13px; border: 1px dashed var(--blue); color: var(--blue); }
+    .clear-all { margin-top: 14px; border: 1px solid #f1d7d4; color: var(--red); }
+    .remove-category { margin-top: 10px; margin-left: 18px; border: 0; background: transparent; color: var(--red); font-size: 13px; cursor: pointer; padding: 5px 0; }
+    .remove-category:disabled { opacity: .35; cursor: default; }
+    .result.error .number { font-size: 22px; }
+    .byline { display: block; margin-top: 6px; font-size: 16px; font-weight: 400; color: var(--muted); }
+    .facts-note { color: #526174; font-size: 12px; line-height: 1.5; }
+    .result.error .facts-note { display: none; }
+    @media (max-width: 430px) {
+      .app { padding: 23px 18px; }
+      .fields { gap: 12px; }
+      .tabs { grid-template-columns: 1fr; }
+      .tab { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>Grade Calculator <span class="byline">by Elijah</span></h1>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Calculator type">
+      <button class="tab active" id="quarterTab" type="button" role="tab" aria-selected="true">Predict my quarterly grade</button>
+      <button class="tab" id="predictTab" type="button" role="tab" aria-selected="false">Predict my semester grade</button>
+      <button class="tab" id="targetTab" type="button" role="tab" aria-selected="false">Find my exam grade</button>
+    </div>
+
+    <section id="predictPanel" hidden>
+      <div class="instructions"><strong>How to use:</strong> Enter your Quarter 1, Quarter 2, and exam grades.</div>
+      <div class="fields">
+        <div class="field">
+          <label for="pQ1">Quarter 1 grade</label>
+          <input id="pQ1" type="number" min="0" max="100" step="any" placeholder="e.g. 90">
+          <div class="hint">Worth 40% of semester</div>
+        </div>
+        <div class="field">
+          <label for="pQ2">Quarter 2 grade</label>
+          <input id="pQ2" type="number" min="0" max="100" step="any" placeholder="e.g. 85">
+          <div class="hint">Worth 40% of semester</div>
+        </div>
+        <div class="field">
+          <label for="pExam">Exam grade</label>
+          <input id="pExam" type="number" min="0" max="100" step="any" placeholder="e.g. 92">
+          <div class="hint">Worth 20% of semester</div>
+        </div>
+        <div class="field">
+          <label for="pFinal">Semester grade</label>
+          <input id="pFinal" type="text" placeholder="Your result" readonly>
+          <div class="hint">Calculated automatically</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="reset" id="predictReset" type="button">Clear this page</button>
+      </div>
+      <div class="result" id="predictResult" aria-live="polite">
+        <div class="label">Your predicted semester grade</div>
+        <div class="number" id="predictNumber">0.00%</div>
+        <div class="detail">Quarter 1 and Quarter 2 each count for 40%. The exam counts for 20%.</div>
+        <div class="facts-note">FACTS rounds your score to the nearest %.</div>
+      </div>
+    </section>
+
+    <section id="targetPanel" hidden>
+      <div class="instructions"><strong>How to use:</strong> Enter your Quarter 1 and Quarter 2 grades, then enter the semester grade you want.</div>
+      <div class="fields">
+        <div class="field">
+          <label for="tQ1">Quarter 1 grade</label>
+          <input id="tQ1" type="number" min="0" max="100" step="any" placeholder="e.g. 90">
+          <div class="hint">Worth 40% of semester</div>
+        </div>
+        <div class="field">
+          <label for="tQ2">Quarter 2 grade</label>
+          <input id="tQ2" type="number" min="0" max="100" step="any" placeholder="e.g. 85">
+          <div class="hint">Worth 40% of semester</div>
+        </div>
+        <div class="field">
+          <label for="tExam">Exam grade needed</label>
+          <input id="tExam" type="text" placeholder="Your result" readonly>
+          <div class="hint">Calculated automatically</div>
+        </div>
+        <div class="field">
+          <label for="tFinal">Desired semester grade</label>
+          <input id="tFinal" type="number" min="0" max="100" step="any" placeholder="e.g. 90">
+          <div class="hint">Your goal for the semester</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="reset" id="targetReset" type="button">Clear this page</button>
+      </div>
+      <div class="result" id="targetResult" aria-live="polite">
+        <div class="label">Exam grade you need</div>
+        <div class="number" id="targetNumber">0.00%</div>
+        <div class="detail" id="targetDetail"></div>
+        <div class="facts-note">FACTS rounds your score to the nearest %.</div>
+      </div>
+    </section>
+
+    <section id="quarterPanel">
+      <div class="instructions"><strong>How to use:</strong> Set the percentage weight for each category, then add your assignment grades. To enter scores as points/max, turn on the option below. Category weights must add up to 100%.</div>
+
+      <label class="mode-toggle">
+        <input type="checkbox" id="fractionToggle">
+        Enter scores as points/max
+      </label>
+
+      <div class="category-grid" id="categories"></div>
+      <button class="add-category" id="addCategory" type="button">+ Add category</button>
+
+      <div class="weight-total" id="weightTotal">Total category weight: 100%</div>
+      <div class="actions">
+        <button class="reset" id="quarterReset" type="button">Clear this page</button>
+      </div>
+      <div class="result" id="quarterResult" aria-live="polite">
+        <div class="label">Your predicted quarterly grade</div>
+        <div class="number" id="quarterNumber">0.00%</div>
+        <div class="detail" id="quarterDetail"></div>
+      </div>
+    </section>
+
+    <button class="clear-all" id="clearAll" type="button">Clear all entries</button>
+
+    <div class="formula" id="semesterFormula" hidden>Semester: (Quarter 1 x 40%) + (Quarter 2 x 40%) + (Exam x 20%)</div>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const predictTab = $("predictTab");
+    const targetTab = $("targetTab");
+    const quarterTab = $("quarterTab");
+
+    function switchMode(mode) {
+      const panels = {
+        predict: $("predictPanel"),
+        target: $("targetPanel"),
+        quarter: $("quarterPanel")
+      };
+      $("semesterFormula").hidden = mode === "quarter";
+      Object.entries(panels).forEach(([name, panel]) => panel.hidden = name !== mode);
+      [[predictTab, "predict"], [targetTab, "target"], [quarterTab, "quarter"]].forEach(([tab, name]) => {
+        tab.classList.toggle("active", name === mode);
+        tab.setAttribute("aria-selected", String(name === mode));
+      });
+    }
+    predictTab.addEventListener("click", () => switchMode("predict"));
+    targetTab.addEventListener("click", () => switchMode("target"));
+    quarterTab.addEventListener("click", () => switchMode("quarter"));
+
+    const format = value => `${value.toFixed(2)}%`;
+    const inRange = value => Number.isFinite(value) && value >= 0 && value <= 100;
+
+    function showResult(prefix, title, detail, isError = false) {
+      $(prefix + "Result").classList.add("show");
+      $(prefix + "Result").classList.toggle("error", isError);
+      $(prefix + "Number").textContent = title;
+      if (detail !== undefined) $(prefix + "Detail").textContent = detail;
+    }
+    const hideResult = prefix => $(prefix + "Result").classList.remove("show", "error");
+
+    // Semester pages
+    $("predictResult").querySelector(".detail").id = "predictDetail";
+    const semesterDetail = $("predictDetail").textContent;
+
+    function updatePredict() {
+      const raw = ["pQ1", "pQ2", "pExam"].map(id => $(id).value.trim());
+      $("pFinal").value = "";
+      const numbers = raw.map(Number);
+      if (raw.some((value, i) => value !== "" && !inRange(numbers[i]))) {
+        return showResult("predict", "Enter grades from 0 to 100", "", true);
+      }
+      if (raw.includes("")) return hideResult("predict");
+      const [q1, q2, exam] = numbers;
+      $("pFinal").value = format(q1 * 0.4 + q2 * 0.4 + exam * 0.2);
+      showResult("predict", $("pFinal").value, semesterDetail);
+    }
+
+    function updateTarget() {
+      const raw = ["tQ1", "tQ2", "tFinal"].map(id => $(id).value.trim());
+      $("tExam").value = "";
+      const numbers = raw.map(Number);
+      if (raw.some((value, i) => value !== "" && !inRange(numbers[i]))) {
+        return showResult("target", "Enter grades from 0 to 100", "", true);
+      }
+      if (raw.includes("")) return hideResult("target");
+      const [q1, q2, goal] = numbers;
+      const needed = (goal - q1 * 0.4 - q2 * 0.4) / 0.2;
+      $("tExam").value = needed <= 0 ? "0.00% or higher" : format(needed);
+      if (needed > 100) {
+        showResult("target", $("tExam").value, "That score is above 100%, so the goal is not reachable with a regular exam score.");
+        $("targetResult").classList.add("error");
+      } else if (needed <= 0) {
+        showResult("target", $("tExam").value, "You have already reached your goal from your quarter grades.");
+      } else {
+        showResult("target", $("tExam").value, "You need at least this score on your exam to reach your desired semester grade.");
+      }
+    }
+
+    // Quarterly page
+    const fractionToggle = $("fractionToggle");
+    const categories = $("categories");
+
+    function make(tag, className, text) {
+      const element = document.createElement(tag);
+      element.className = className;
+      if (text) element.textContent = text;
+      return element;
+    }
+
+    function makeInput(className, placeholder, type = "number") {
+      const input = make("input", className);
+      input.type = type;
+      input.placeholder = placeholder;
+      if (type === "number") { input.min = "0"; input.step = "any"; }
+      return input;
+    }
+
+    const nameOf = card => card.querySelector(".category-name").value.trim() || "Unnamed category";
+
+    // Keeps labels numbered in order and shows the boxes that match the toggle.
+    function refreshLabels() {
+      Array.from(categories.children).forEach(card => {
+        const rows = Array.from(card.querySelector(".assignment-list").children);
+        rows.forEach((row, index) => {
+          const name = `Assignment ${index + 1}`;
+          row.querySelector("label").textContent = name;
+          const where = `${nameOf(card)}, ${name}`;
+          [["grade", "grade"], ["correct", "points"], ["total", "max points"]].forEach(([box, words]) => {
+            const input = row.querySelector("." + box);
+            input.hidden = (box === "grade") === fractionToggle.checked;
+            input.setAttribute("aria-label", `${where} ${words}`);
+          });
+          const remove = row.querySelector(".delete-assignment");
+          remove.disabled = rows.length === 1;
+          remove.setAttribute("aria-label", `Delete ${where}`);
+        });
+        card.querySelector(".remove-category").disabled = categories.children.length === 1;
+      });
+    }
+
+    function refresh() {
+      refreshLabels();
+      updateQuarter();
+    }
+
+    function addAssignment(card) {
+      const row = make("div", "assignment-row");
+      const boxes = make("div", "score-boxes");
+      const grade = makeInput("grade", "Grade");
+      grade.max = "100";
+      boxes.append(grade, makeInput("correct", "Points"), makeInput("total", "Max"));
+      const remove = make("button", "delete-assignment", "×");
+      remove.type = "button";
+      remove.title = "Delete assignment";
+      remove.addEventListener("click", () => { row.remove(); refresh(); });
+      row.append(make("label", ""), boxes, remove);
+      card.querySelector(".assignment-list").appendChild(row);
+    }
+
+    function addCategory(name, weight) {
+      const card = make("div", "category-card");
+      const heading = make("div", "category-heading");
+      const title = makeInput("category-name", "Category name", "text");
+      title.value = name;
+      title.setAttribute("aria-label", "Category name");
+      const weightField = make("label", "weight-field", "Weight (%)");
+      const weightInput = makeInput("weight-input", "0");
+      weightInput.max = "100";
+      weightInput.value = weight;
+      weightField.appendChild(weightInput);
+      heading.append(title, weightField);
+
+      const add = make("button", "add-assignment", "+ Add assignment");
+      add.type = "button";
+      add.addEventListener("click", () => { addAssignment(card); refresh(); });
+      const remove = make("button", "remove-category", "Remove category");
+      remove.type = "button";
+      remove.addEventListener("click", () => { card.remove(); refresh(); });
+
+      card.append(heading, make("div", "assignment-list"), add, remove, make("div", "category-average"));
+      categories.appendChild(card);
+      addAssignment(card);
+    }
+
+    // Returns the category average, null if nothing is entered yet, or an error message.
+    function scoreCategory(card) {
+      const rows = Array.from(card.querySelectorAll(".assignment-row"));
+      const read = (row, name) => row.querySelector("." + name).value.trim();
+      if (fractionToggle.checked) {
+        const pairs = rows.map(row => [read(row, "correct"), read(row, "total")])
+          .filter(pair => !pair.includes(""))
+          .map(pair => pair.map(Number));
+        if (pairs.some(([right, all]) => !Number.isFinite(right) || !Number.isFinite(all) || right < 0 || all <= 0)) {
+          return { error: "max must be more than 0 and points can't be negative." };
+        }
+        if (!pairs.length) return { average: null };
+        const right = pairs.reduce((sum, pair) => sum + pair[0], 0);
+        const all = pairs.reduce((sum, pair) => sum + pair[1], 0);
+        // Bonus points count, but a category tops out at 100%.
+        return { average: Math.min(100, right / all * 100), score: `${+right.toFixed(2)}/${+all.toFixed(2)} = ` };
+      }
+      const grades = rows.map(row => read(row, "grade")).filter(value => value !== "").map(Number);
+      if (!grades.every(inRange)) return { error: "grades must be from 0 to 100." };
+      if (!grades.length) return { average: null };
+      return { average: grades.reduce((sum, grade) => sum + grade, 0) / grades.length, score: "" };
+    }
+
+    function updateQuarter() {
+      let totalWeight = 0, countedWeight = 0, points = 0, error = "";
+      const summaries = [], skipped = [];
+      Array.from(categories.children).forEach(card => {
+        const raw = card.querySelector(".weight-input").value.trim();
+        const weight = Number(raw);
+        if (raw === "" || !inRange(weight)) error = error || `${nameOf(card)}: enter a weight from 0 to 100.`;
+        else totalWeight += weight;
+        const result = scoreCategory(card);
+        const average = card.querySelector(".category-average");
+        average.textContent = "Category average: --";
+        if (result.error) {
+          error = error || `${nameOf(card)}: ${result.error}`;
+        } else if (result.average === null) {
+          if (weight > 0) skipped.push(nameOf(card));
+        } else {
+          average.textContent = `Category average: ${result.score}${format(result.average)}`;
+          countedWeight += weight;
+          points += result.average * weight;
+          summaries.push(`${nameOf(card)}: ${format(result.average)} x ${weight}%`);
+        }
+      });
+
+      const display = $("weightTotal");
+      const balanced = Math.abs(totalWeight - 100) <= 0.001;
+      display.textContent = `Total category weight: ${totalWeight.toFixed(2)}%`;
+      display.classList.toggle("invalid", !balanced);
+
+      if (error) return showResult("quarter", "Check your entries", error, true);
+      if (!summaries.length) return hideResult("quarter");
+      if (!balanced) return showResult("quarter", "Weights must equal 100%", `Your category weights add up to ${totalWeight.toFixed(2)}%.`, true);
+      if (countedWeight === 0) return hideResult("quarter");
+      const note = skipped.length ? ` | Not counted yet (no scores): ${skipped.join(", ")}` : "";
+      showResult("quarter", format(points / countedWeight), summaries.join(" | ") + note);
+    }
+
+    function resetQuarter() {
+      categories.innerHTML = "";
+      addCategory("Tests", 40);
+      addCategory("Quizzes", 30);
+      addCategory("Classwork", 30);
+      refresh();
+    }
+    function resetPredict() {
+      ["pQ1", "pQ2", "pExam"].forEach(id => $(id).value = "");
+      updatePredict();
+    }
+    function resetTarget() {
+      ["tQ1", "tQ2", "tFinal"].forEach(id => $(id).value = "");
+      updateTarget();
+    }
+
+    $("predictPanel").addEventListener("input", updatePredict);
+    $("targetPanel").addEventListener("input", updateTarget);
+    categories.addEventListener("input", refresh);
+    fractionToggle.addEventListener("change", refresh);
+    $("addCategory").addEventListener("click", () => {
+      addCategory(`Category ${categories.children.length + 1}`, 0);
+      refresh();
+    });
+    $("predictReset").addEventListener("click", resetPredict);
+    $("targetReset").addEventListener("click", resetTarget);
+    $("quarterReset").addEventListener("click", resetQuarter);
+    $("clearAll").addEventListener("click", () => {
+      resetPredict();
+      resetTarget();
+      resetQuarter();
+    });
+    resetQuarter();
+    updatePredict();
+    updateTarget();
+  </script>
+</body>
+</html>
